@@ -1,0 +1,10 @@
+allowBuilds:
+  "@prisma/engines": true
+  "@prisma/client": true
+  esbuild: true
+  sharp: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@7.0.9'
+  - '@types/react@19.3.1'
+  - lucide-react@1.79.0

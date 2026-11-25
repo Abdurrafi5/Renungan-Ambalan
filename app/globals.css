@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --paper: #f8f7f4;
+  --forest: #263b36;
+  --sage: #a6b8a9;
+  --oat: #d9c6a5;
+  --card: #ffffff;
+  --ink: #252b28;
+  --muted: #858b86;
+  --line: #e8e7e1;
+  --wash: #f0f1ec;
+  --font-jakarta: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-oat: var(--oat);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-jakarta);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-jakarta);
+  font-feature-settings: "ss01" on;
+  text-rendering: optimizeLegibility;
+}
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: #d9c6a5; color: #263b36; }
+:focus-visible { outline: 3px solid #a6b8a9; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+.surface {
+  border: 1px solid rgba(38, 59, 54, 0.07);
+  background: var(--card);
+  box-shadow: 0 14px 44px rgba(38, 59, 54, 0.055);
+}
+
+.soft-grid {
+  background-image: radial-gradient(rgba(38, 59, 54, 0.07) 0.7px, transparent 0.7px);
+  background-size: 20px 20px;
+}
+
+.eyebrow {
+  color: var(--forest);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.page-wrap { width: min(100% - 2rem, 1180px); margin-inline: auto; }
+
+@media (min-width: 768px) { .page-wrap { width: min(100% - 4rem, 1180px); } }

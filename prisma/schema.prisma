@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AspirationTargetType {
+  INDIVIDUAL
+  JOBDESK
+  COUNCIL
+  GENERAL
+}
+
+enum AspirationCategory {
+  VENT
+  CRITICISM
+  SUGGESTION
+  EVALUATION
+  APPRECIATION
+}
+
+enum AspirationStatus {
+  NOT_REVIEWED
+  IN_REVIEW
+  FOLLOWED_UP
+  ARCHIVED
+}
+
+model Member {
+  id                String       @id @default(cuid()) @db.VarChar(30)
+  name              String       @unique @db.VarChar(120)
+  isActive          Boolean      @default(true) @map("is_active")
+  createdAt         DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  sentAspirations   Aspiration[] @relation("AspirationSender")
+  receivedAspirations Aspiration[] @relation("AspirationTargetMember")
+
+  @@map("members")
+}
+
+model Jobdesk {
+  id                 String       @id @default(cuid()) @db.VarChar(30)
+  name               String       @unique @db.VarChar(120)
+  description        String?      @db.VarChar(500)
+  isActive           Boolean      @default(true) @map("is_active")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  aspirations        Aspiration[]
+
+  @@map("jobdesks")
+}
+
+model Admin {
+  id                 String                   @id @default(cuid()) @db.VarChar(30)
+  name               String                   @db.VarChar(120)
+  email              String                   @unique @db.VarChar(254)
+  oauthOpenId        String?                  @unique @map("oauth_open_id") @db.VarChar(191)
+  isActive           Boolean                  @default(true) @map("is_active")
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.DateTime(3)
+  notes              AspirationNote[]
+  statusChanges      AspirationStatusHistory[]
+
+  @@map("admins")
+}
+
+model ActivityPeriod {
+  id          String       @id @default(cuid()) @db.VarChar(30)
+  name        String       @unique @db.VarChar(160)
+  startsAt    DateTime     @map("starts_at") @db.DateTime(3)
+  endsAt      DateTime?    @map("ends_at") @db.DateTime(3)
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  aspirations Aspiration[]
+
+  @@index([startsAt])
+  @@map("activity_periods")
+}
+
+model Aspiration {
+  id                 String                   @id @default(cuid()) @db.VarChar(30)
+  senderMemberId     String?                  @map("sender_member_id") @db.VarChar(30)
+  isAnonymous        Boolean                  @default(true) @map("is_anonymous")
+  targetType         AspirationTargetType     @map("target_type")
+  targetMemberId     String?                  @map("target_member_id") @db.VarChar(30)
+  targetJobdeskId    String?                  @map("target_jobdesk_id") @db.VarChar(30)
+  category           AspirationCategory
+  message            String                   @db.Text
+  expectation        String?                  @db.Text
+  status             AspirationStatus         @default(NOT_REVIEWED)
+  activityPeriodId   String?                  @map("activity_period_id") @db.VarChar(30)
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.DateTime(3)
+  sender             Member?                  @relation("AspirationSender", fields: [senderMemberId], references: [id], onDelete: Restrict)
+  targetMember       Member?                  @relation("AspirationTargetMember", fields: [targetMemberId], references: [id], onDelete: Restrict)
+  targetJobdesk      Jobdesk?                 @relation(fields: [targetJobdeskId], references: [id], onDelete: Restrict)
+  activityPeriod     ActivityPeriod?          @relation(fields: [activityPeriodId], references: [id], onDelete: SetNull)
+  notes              AspirationNote[]
+  statusHistory      AspirationStatusHistory[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([category, createdAt(sort: Desc)])
+  @@index([targetType, createdAt(sort: Desc)])
+  @@index([senderMemberId])
+  @@index([targetMemberId])
+  @@index([targetJobdeskId])
+  @@index([activityPeriodId])
+  @@map("aspirations")
+}
+
+model AspirationNote {
+  id           String      @id @default(cuid()) @db.VarChar(30)
+  aspirationId String      @map("aspiration_id") @db.VarChar(30)
+  adminId      String      @map("admin_id") @db.VarChar(30)
+  note         String      @db.Text
+  createdAt    DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+  aspiration  Aspiration  @relation(fields: [aspirationId], references: [id], onDelete: Cascade)
+  admin        Admin       @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([aspirationId, createdAt])
+  @@index([adminId])
+  @@map("aspiration_notes")
+}
+
+model AspirationStatusHistory {
+  id           String             @id @default(cuid()) @db.VarChar(30)
+  aspirationId String             @map("aspiration_id") @db.VarChar(30)
+  adminId      String             @map("admin_id") @db.VarChar(30)
+  fromStatus   AspirationStatus?  @map("from_status")
+  toStatus     AspirationStatus   @map("to_status")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  aspiration   Aspiration         @relation(fields: [aspirationId], references: [id], onDelete: Cascade)
+  admin        Admin              @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([aspirationId, createdAt])
+  @@index([adminId, createdAt])
+  @@map("aspiration_status_history")
+}
