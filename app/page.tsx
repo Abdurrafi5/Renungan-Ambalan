@@ -85,9 +85,9 @@ export default function HomePage() {
           <div className="absolute -right-8 -top-6 size-28 rounded-full bg-[#e9ece5] blur-[1px]" />
           <div className="absolute -bottom-8 -left-5 size-32 rounded-full bg-[#eee6d8]" />
           <div className="relative overflow-hidden rounded-[34px] border border-white/80 bg-[#e9eee7] shadow-[0_26px_65px_rgba(38,59,54,0.12)]">
-            {/* Managed illustration asset is served by the project's storage route. */}
+            {/* Keep this asset in public/ so it is available on non-Manus hosts too. */}
             <img
-              src="/manus-storage/async-images/t8LoEj6zUO3w1fWYvHT2kY/image-1.webp"
+              src="/images/renungan-ambalan-hero.webp"
               alt="Ilustrasi kebersamaan: tiga orang duduk melingkar dan saling mendengarkan di sekitar lentera."
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
